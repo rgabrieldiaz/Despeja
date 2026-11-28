@@ -44,6 +44,16 @@ En lugar de abrumarse pensando en toda la casa, cada objeto físico pasa por una
 
 ---
 
+## 📚 Documentación Operativa
+
+Toda la estrategia, el relevamiento visual y los protocolos de entrega están versionados en este repositorio para que no se pierdan al cambiar de equipo o cerrar el chat:
+
+1. **[Proyecto y Visión de Producto](docs/proyecto_mudanza.md):** La arquitectura del sistema, el problema de sobrecarga y la hoja de ruta hacia una app escalable.
+2. **[Análisis Visual y Mapa de Zonas](docs/analisis_visual_y_zonas.md):** Diagnóstico de los 4 sectores del inmueble (82 fotos analizadas), inventario de objetos y matriz de triaje.
+3. **[Protocolo de Reparaciones y Escudo Legal](docs/protocolo_reparaciones_y_legal.md):** Manejo formal ante la inmobiliaria/dueña, técnica "Piedra Gris", guías técnicas para baño, paredes y bacha, y la Misión Once.
+
+---
+
 ## 🚀 Hoja de Ruta (Roadmap hacia un Producto Global)
 
 - [x] **Fase 1 (MVP Personal):** Tablero visual, triaje de 5 destinos y gestión de mudanza activa.
