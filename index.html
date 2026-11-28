@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Despeja - Tu Asistente de Mudanza Sin Estrés</title>
+  <!-- Tailwind CSS CDN para renderizado en GitHub Pages y navegadores externos -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos base para suavidad */
+    body {
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .badge-gretel { background-color: #dcfce7; color: #166534; border-color: #86efac; }
+    .badge-familia { background-color: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .badge-angel { background-color: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .badge-salida { background-color: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .badge-nueva { background-color: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+
+    .dark .badge-gretel { background-color: rgba(34, 197, 94, 0.2); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .dark .badge-familia { background-color: rgba(59, 130, 246, 0.2); color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); }
+    .dark .badge-angel { background-color: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .dark .badge-salida { background-color: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .dark .badge-nueva { background-color: rgba(168, 85, 247, 0.2); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased p-3 sm:p-6">
+  <div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header con botón de modo calma y tema -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-3xl">📦</span>
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Despeja</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Una sola cosa a la vez. Sin prisa ni sobrecarga.</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleDarkMode()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Cambiar tema">
+          🌓
+        </button>
+        <button onclick="togglePauseModal(true)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 transition-colors flex items-center gap-1.5 shadow-sm">
+          <span>🌱</span> Pausa de Seguridad
+        </button>
+      </div>
+    </header>
+
+    <!-- Resumen de Destinos (Los 5 Caminos) -->
+    <section>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tus 5 Destinos de Salida</span>
+        <span class="text-xs text-slate-400" id="total-items-badge">0 objetos clasificados</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        
+        <div onclick="filterBy('gretel')" class="cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 hover:border-emerald-400 transition-all shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>🟢 Gretel</span>
+            <span id="count-gretel" class="font-bold text-slate-900 dark:text-white">0</span>
+          </div>
+          <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">2 cajas disp.</div>
+          <p class="text-[10px] text-slate-400 mt-1 truncate">Ropa / Cosas en común</p>
+        </div>
+
+        <div onclick="filterBy('familia')" class="cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 hover:border-blue-400 transition-all shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>🔵 Familia</span>
+            <span id="count-familia" class="font-bold text-slate-900 dark:text-white">0</span>
+          </div>
+          <div class="text-xs font-semibold text-blue-700 dark:text-blue-400">2 cajas disp.</div>
+          <p class="text-[10px] text-slate-400 mt-1 truncate">Guarda y recuerdos</p>
+        </div>
+
+        <div onclick="filterBy('angel')" class="cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 hover:border-amber-400 transition-all shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>🟡 Ángel</span>
+            <span id="count-angel" class="font-bold text-slate-900 dark:text-white">0</span>
+          </div>
+          <div class="text-xs font-semibold text-amber-700 dark:text-amber-400">2 cajas disp.</div>
+          <p class="text-[10px] text-slate-400 mt-1 truncate">Colegio / Tiziano</p>
+        </div>
+
+        <div onclick="filterBy('salida')" class="cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 hover:border-rose-400 transition-all shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>🔴 Salida</span>
+            <span id="count-salida" class="font-bold text-slate-900 dark:text-white">0</span>
+          </div>
+          <div class="text-xs font-semibold text-rose-700 dark:text-rose-400">Bolsas</div>
+          <p class="text-[10px] text-slate-400 mt-1 truncate">Basura / Donación</p>
+        </div>
+
+        <div onclick="filterBy('nueva')" class="cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 hover:border-purple-400 transition-all shadow-sm col-span-2 sm:col-span-1">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>🟣 Casa Nueva</span>
+            <span id="count-nueva" class="font-bold text-slate-900 dark:text-white">0</span>
+          </div>
+          <div class="text-xs font-semibold text-purple-700 dark:text-purple-400">2 cajas disp.</div>
+          <p class="text-[10px] text-slate-400 mt-1 truncate">No esenciales míos</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Formulario para agregar objetos -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <span>➕</span> Registrar Objeto o Prenda
+        </h2>
+        <span class="text-[11px] text-slate-400">Guarda automático</span>
+      </div>
+
+      <form id="item-form" onsubmit="addItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+        <input 
+          id="item-name" 
+          type="text" 
+          placeholder="Ej: 3 remeras de algodón, zapatillas deportivas, cartuchera..." 
+          required
+          class="sm:col-span-6 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <select 
+          id="item-dest" 
+          class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        >
+          <option value="gretel">🟢 Gretel</option>
+          <option value="familia">🔵 Familia</option>
+          <option value="angel">🟡 Ángel (Tiziano)</option>
+          <option value="salida">🔴 Donar / Basura</option>
+          <option value="nueva">🟣 Casa Nueva</option>
+        </select>
+        <input 
+          id="item-box" 
+          type="text" 
+          placeholder="Caja # (ej. 1)" 
+          class="sm:col-span-1 px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <button 
+          type="submit" 
+          class="sm:col-span-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition-colors shadow-sm"
+        >
+          Guardar
+        </button>
+      </form>
+
+      <!-- Barra de Filtro y Búsqueda -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-1 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 text-xs">
+          <button onclick="filterBy('all')" id="tab-all" class="px-2.5 py-1 rounded-lg font-medium bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100">Todos</button>
+          <button onclick="filterBy('gretel')" id="tab-gretel" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Gretel</button>
+          <button onclick="filterBy('familia')" id="tab-familia" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Familia</button>
+          <button onclick="filterBy('angel')" id="tab-angel" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Ángel</button>
+          <button onclick="filterBy('salida')" id="tab-salida" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Salida</button>
+          <button onclick="filterBy('nueva')" id="tab-nueva" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Nueva</button>
+        </div>
+        <input 
+          id="search-input" 
+          type="text" 
+          oninput="handleSearch()" 
+          placeholder="🔍 Buscar objeto..." 
+          class="w-full sm:w-48 px-2.5 py-1 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none"
+        />
+      </div>
+
+      <!-- Lista de objetos -->
+      <div id="items-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+        <!-- Render dinámico -->
+      </div>
+    </section>
+
+    <!-- Fases de la Mudanza (Plan Práctico de Diciembre) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Plan de Acción Diciembre (Paso a Paso)
+        </h2>
+        <span class="text-xs text-slate-400" id="tasks-progress">0/9 tareas</span>
+      </div>
+
+      <!-- Fase 1 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">Fase 1: Despeje Externo (Esta Semana)</span>
+          <span class="text-[11px] text-slate-400">Disminuye la ansiedad visual</span>
+        </div>
+        <div class="space-y-2 text-xs sm:text-sm">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="toggleTask(this, 't1')" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+            <span>Rotular las 8 cajas de dietética con marcador grueso (GRETEL, FAMILIA, ÁNGEL, CASA NUEVA).</span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="toggleTask(this, 't2')" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+            <span>Bolsa negra para ropa rota o inservible (tirar directo sin dudar).</span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="toggleTask(this, 't3')" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+            <span>Apartar ropa de colegio y cosas para Ángel/Tiziano en sus cajas.</span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="toggleTask(this, 't4')" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+            <span>Trasladar las cajas de Gretel y Ángel fuera de la casa.</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Fase 2 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wide">Fase 2: Objetos No Esenciales</span>
+          <span class="text-[11px] text-slate-400">Cosas que no se usan a diario</span>
+        </div>
+        <div class="space-y-2 text-xs sm:text-sm">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="toggleTask(this, 't5')" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+            <span>Empacar ropa de otra temporada, libros, adornos o cables guardados.</span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="toggleTask(this, 't6')" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+            <span>Apartar mochila o caja de supervivencia para los últimos 3 días (ropa básica, cargadores, higiene).</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Fase 3 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wide">Fase 3: Reparaciones y Entrega</span>
+          <span class="text-[11px] text-slate-400">Dejar la casa en orden</span>
+        </div>
+        <div class="space-y-2 text-xs sm:text-sm">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="toggleTask(this, 't7')" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+            <span>Tapar agujeros de clavos o tarugos en paredes con masilla blanca.</span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="toggleTask(this, 't8')" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+            <span>Limpieza profunda por sectores (baño, cocina, pisos).</span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" onchange="toggleTask(this, 't9')" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+            <span>Tomar fotos de respaldo de cada ambiente antes de entregar las llaves.</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer con respaldo y opciones de datos -->
+    <footer class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <button onclick="exportBackup()" class="hover:text-emerald-600">📥 Descargar Respaldo JSON</button>
+        <span>&bull;</span>
+        <button onclick="document.getElementById('import-file').click()" class="hover:text-emerald-600">📤 Cargar Respaldo</button>
+        <input type="file" id="import-file" class="hidden" onchange="importBackup(event)" accept=".json">
+      </div>
+      <span>Despeja &bull; 2026</span>
+    </footer>
+
+  </div>
+
+  <!-- Modal de Pausa Sensorial -->
+  <div id="pause-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-5 shadow-2xl">
+      <div class="text-5xl animate-bounce">🌱</div>
+      <h3 class="text-xl font-bold text-slate-900 dark:text-white">Pausa de Seguridad</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        El desorden es temporal y lo estamos resolviendo juntos. No tienes que terminar todo hoy.
+      </p>
+      
+      <!-- Ejercicio de respiración guiada simple -->
+      <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 text-xs space-y-2 text-left">
+        <div class="font-bold text-emerald-600 dark:text-emerald-400">Regla de 3 pasos para resetear:</div>
+        <p>1. Suelta lo que tengas en las manos ahora mismo.</p>
+        <p>2. Bebe un vaso de agua fresca.</p>
+        <p>3. Siéntate 3 minutos en silencio o ponte auriculares con tu sonido favorito.</p>
+      </div>
+
+      <button onclick="togglePauseModal(false)" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition-colors shadow-sm">
+        Ya me siento mejor, continuar
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let items = JSON.parse(localStorage.getItem('despeja_items') || '[]');
+    let tasks = JSON.parse(localStorage.getItem('despeja_tasks') || '{}');
+    let currentFilter = 'all';
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function togglePauseModal(show) {
+      document.getElementById('pause-modal').classList.toggle('hidden', !show);
+    }
+
+    function filterBy(dest) {
+      currentFilter = dest;
+      const tabs = ['all', 'gretel', 'familia', 'angel', 'salida', 'nueva'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          if (t === dest) {
+            btn.className = "px-2.5 py-1 rounded-lg font-medium bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white";
+          } else {
+            btn.className = "px-2.5 py-1 rounded-lg font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800";
+          }
+        }
+      });
+      renderItems();
+    }
+
+    function handleSearch() {
+      renderItems();
+    }
+
+    function renderItems() {
+      const container = document.getElementById('items-list');
+      const searchQuery = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+      const counts = { gretel: 0, familia: 0, angel: 0, salida: 0, nueva: 0 };
+
+      // Contar totales globales
+      items.forEach(it => {
+        if (counts[it.dest] !== undefined) counts[it.dest]++;
+      });
+
+      document.getElementById('count-gretel').innerText = counts.gretel;
+      document.getElementById('count-familia').innerText = counts.familia;
+      document.getElementById('count-angel').innerText = counts.angel;
+      document.getElementById('count-salida').innerText = counts.salida;
+      document.getElementById('count-nueva').innerText = counts.nueva;
+      document.getElementById('total-items-badge').innerText = `${items.length} objetos clasificados`;
+
+      // Filtrar
+      let filtered = items.map((item, idx) => ({ ...item, originalIdx: idx }));
+
+      if (currentFilter !== 'all') {
+        filtered = filtered.filter(it => it.dest === currentFilter);
+      }
+
+      if (searchQuery) {
+        filtered = filtered.filter(it => it.name.toLowerCase().includes(searchQuery));
+      }
+
+      container.innerHTML = '';
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-3 text-center italic">No hay objetos en esta vista. ¡Escribe uno arriba y dale a guardar!</p>';
+        return;
+      }
+
+      const badgeClasses = {
+        gretel: 'badge-gretel',
+        familia: 'badge-familia',
+        angel: 'badge-angel',
+        salida: 'badge-salida',
+        nueva: 'badge-nueva'
+      };
+
+      const destLabels = {
+        gretel: 'Gretel',
+        familia: 'Familia',
+        angel: 'Ángel',
+        salida: 'Donar/Basura',
+        nueva: 'Casa Nueva'
+      };
+
+      filtered.slice().reverse().forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-xs';
+        div.innerHTML = `
+          <div class="flex items-center gap-2 truncate">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${badgeClasses[item.dest]}">${destLabels[item.dest]}</span>
+            ${item.box ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono">Caja #${item.box}</span>` : ''}
+            <span class="font-medium text-slate-800 dark:text-slate-200 truncate">${item.name}</span>
+          </div>
+          <button onclick="removeItem(${item.originalIdx})" class="text-slate-400 hover:text-rose-500 px-2 py-1 transition-colors" title="Eliminar">✕</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function addItem(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('item-name');
+      const destSelect = document.getElementById('item-dest');
+      const boxInput = document.getElementById('item-box');
+      if (!nameInput.value.trim()) return;
+
+      items.push({
+        name: nameInput.value.trim(),
+        dest: destSelect.value,
+        box: boxInput.value.trim() || null,
+        date: new Date().toISOString()
+      });
+
+      localStorage.setItem('despeja_items', JSON.stringify(items));
+      nameInput.value = '';
+      nameInput.focus();
+      renderItems();
+    }
+
+    function removeItem(idx) {
+      items.splice(idx, 1);
+      localStorage.setItem('despeja_items', JSON.stringify(items));
+      renderItems();
+    }
+
+    function toggleTask(checkbox, id) {
+      tasks[id] = checkbox.checked;
+      localStorage.setItem('despeja_tasks', JSON.stringify(tasks));
+      checkbox.parentElement.classList.toggle('line-through', checkbox.checked);
+      checkbox.parentElement.classList.toggle('opacity-50', checkbox.checked);
+      updateTaskProgress();
+    }
+
+    function updateTaskProgress() {
+      const allCheckboxes = document.querySelectorAll('input[type="checkbox"][onchange*="toggleTask"]');
+      const total = allCheckboxes.length;
+      let checked = 0;
+      allCheckboxes.forEach(cb => { if (cb.checked) checked++; });
+      document.getElementById('tasks-progress').innerText = `${checked}/${total} tareas hechas`;
+    }
+
+    function loadTasks() {
+      for (const [id, val] of Object.entries(tasks)) {
+        const el = document.querySelector(`input[onchange*="'${id}'"]`);
+        if (el) {
+          el.checked = val;
+          if (val) {
+            el.parentElement.classList.add('line-through', 'opacity-50');
+          }
+        }
+      }
+      updateTaskProgress();
+    }
+
+    function exportBackup() {
+      const data = { items, tasks, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `despeja_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (imported.items) items = imported.items;
+          if (imported.tasks) tasks = imported.tasks;
+          localStorage.setItem('despeja_items', JSON.stringify(items));
+          localStorage.setItem('despeja_tasks', JSON.stringify(tasks));
+          renderItems();
+          loadTasks();
+          alert('¡Respaldo importado con éxito!');
+        } catch (err) {
+          alert('Error al leer el archivo de respaldo.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Inicialización
+    renderItems();
+    loadTasks();
+  </script>
+</body>
+</html>
