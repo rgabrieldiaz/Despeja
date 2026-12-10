@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Despeja - Zonaprop a Markdown",
+  "version": "1.0.0",
+  "description": "Convierte publicaciones de Zonaprop en archivos Markdown limpios para analizar con IA.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Convertir a Markdown"
+  }
+}
